@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b2d">
+<title>NattDev | Cadet Attendance</title>
+<style>
+:root{--bg:#0b1220;--panel:#131f33;--panel2:#1b2b43;--line:#2a3b55;--text:#f3f6fb;--muted:#9aabc1;--blue:#3979dc;--green:#168653;--yellow:#b7791f;--red:#b83b45}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+header{background:linear-gradient(120deg,#142b4b,#101827);border-bottom:1px solid var(--line);padding:22px 16px}
+.wrap{max-width:1050px;margin:auto;padding:16px}
+.brand{font-size:11px;letter-spacing:2px;color:#8dbbff;font-weight:800}
+h1{font-size:23px;margin:7px 0}.sub{font-size:12px;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:0 0 14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+input,select,button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px}
+button{cursor:pointer;font-weight:700}button:active{transform:scale(.98)}
+.primary{background:var(--blue);border-color:var(--blue)}.good{background:#176b47;border-color:#176b47}.warn{background:#855813;border-color:#855813}.bad{background:#922f39;border-color:#922f39}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 6px;text-align:center}
+.stat b{display:block;font-size:24px}.stat span{font-size:11px;color:var(--muted)}
+.c-blue{color:#7db2ff}.c-green{color:#55d69a}.c-yellow{color:#ffd071}.c-red{color:#ff8188}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tools input{flex:1;min-width:170px}
+.list{margin-top:10px}.cadet{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.cadet:last-child{border-bottom:0}.who{display:flex;align-items:center;gap:10px;min-width:0}
+.num{width:34px;height:34px;display:grid;place-items:center;flex-shrink:0;background:#243a58;border-radius:9px;color:#a9ceff;font-weight:800}
+.name{font-size:14px;font-weight:650;overflow-wrap:anywhere}
+.status{width:120px;flex-shrink:0;font-size:12px;padding:9px 5px}
+.small{font-size:11px;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}
+#notice{min-height:17px;color:#68dba5;font-size:12px;margin-top:8px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+@media(max-width:560px){.wrap{padding:11px}.stats{grid-template-columns:repeat(3,1fr)}.status{width:108px}.name{font-size:12px}.panel{padding:12px}h1{font-size:20px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand">NATTDEV MANAGEMENT SYSTEM</div>
+ <h1>ระบบเช็กชื่อนักเรียนนายร้อย</h1>
+ <div class="sub">CADET ATTENDANCE • รายชื่อ 47 นาย • VERSION 2.0</div>
+</div></header>
+<main class="wrap">
+ <section class="panel">
+  <div class="row">
+   <div><div class="small">วันที่เช็กชื่อ</div><input type="date" id="date"></div>
+   <div class="small" id="progress">เช็กแล้ว 0 / 47 นาย</div>
+  </div>
+  <div id="notice"></div>
+ </section>
+ <section class="stats">
+  <div class="stat"><b class="c-blue" id="total">47</b><span>ทั้งหมด</span></div>
+  <div class="stat"><b class="c-green" id="present">0</b><span>มา</span></div>
+  <div class="stat"><b class="c-yellow" id="late">0</b><span>สาย</span></div>
+  <div class="stat"><b class="c-blue" id="leave">0</b><span>ลา</span></div>
+  <div class="stat"><b class="c-red" id="absent">0</b><span>ขาด</span></div>
+ </section>
+ <section class="panel">
+  <div class="row"><strong>รายชื่อนักเรียนนายร้อย</strong><span class="small">เลือกสถานะด้านขวาของแต่ละรายชื่อ</span></div>
+  <div class="tools">
+   <input id="search" placeholder="ค้นหาชื่อหรือเลขลำดับ..." autocomplete="off">
+   <button class="good" id="allPresent">มาทั้งหมด</button>
+   <button id="clear">ล้างสถานะ</button>
+  </div>
+  <div class="list" id="list"></div>
+ </section>
+ <section class="panel">
+  <strong>รายงานและข้อมูล</strong>
+  <p class="small">บันทึกอัตโนมัติแยกตามวันที่ในเบราว์เซอร์เครื่องนี้ สามารถดาวน์โหลดรายงาน CSV เพื่อเปิดใน Excel หรือ Google Sheets ได้</p>
+  <div class="actions">
+   <button class="primary" id="export">ดาวน์โหลดรายงาน CSV</button>
+   <button class="bad" id="reset">ลบข้อมูลของวันที่นี้</button>
+  </div>
+ </section>
+</main>
+<footer>NattDev © 2026 All Rights Reserved.</footer>
+<script>
+const cadets = [
+"Peter Faizal","JYRI JAEVON","Pun Fbi","Bob Baber","Abram Davey",
+"Cristiano Gungun","Model Beer","Jonny Reuben","Korn Margarito","Wan Wanwan",
+"Farisss Yes","Peter Chanavee","Nat Fbi","Lamta Sixno","Jai Talmadge",
+"Adolf Hitlel","Devilz Serenity","Chinon Serenity","Bandit Crazy","Su Ju",
+"Kevin Serenity","First Serenity","Farito Serenity","Jacobz Serenity","Iron Man",
+"Ta Pxth","Buggy Serenity","Sabalakai Jugkadue","Xxx Xx (23/11/2569)","YOD GR",
+"Xxx Xx (21/11/2569)","Phakk Hee","Hartman Cawthorne","Griffin Vargas","Kailani Ajanae",
+"Nay Zx","Ford Otho","Greenley Harsh","Karn Allnew","Brain Ferdy","Adon Arnoldovski",
+"Ezekiel Brandan","Loy Yimwan","Ddog Laaeh","Clayton Ersel","Bak Ham","Dominic Dsi"
+];
+const choices=["","มา","สาย","ลา","ขาด"];
+let attendance={};
+const $=id=>document.getElementById(id);
+function todayLocal(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+$("date").value=todayLocal();
+function key(){return "nattdev_cadet_v2_"+$("date").value}
+function load(){try{attendance=JSON.parse(localStorage.getItem(key())||"{}")}catch(e){attendance={}};render();stats()}
+function save(){localStorage.setItem(key(),JSON.stringify(attendance));stats()}
+function render(){
+ const q=$("search").value.trim().toLowerCase(), root=$("list");root.innerHTML="";
+ cadets.forEach((name,i)=>{
+  if(!name.toLowerCase().includes(q)&&!String(i+1).includes(q))return;
+  const row=document.createElement("div");row.className="cadet";
+  const who=document.createElement("div");who.className="who";
+  const num=document.createElement("div");num.className="num";num.textContent=i+1;
+  const label=document.createElement("div");label.className="name";label.textContent=name;
+  who.append(num,label);
+  const select=document.createElement("select");select.className="status";
+  choices.forEach(s=>{const op=document.createElement("option");op.value=s;op.textContent=s||"ยังไม่เช็ก";select.append(op)});
+  select.value=attendance[i]||"";
+  color(select);
+  select.addEventListener("change",()=>{if(select.value)attendance[i]=select.value;else delete attendance[i];save();color(select)});
+  row.append(who,select);root.append(row);
+ });
+}
+function color(el){const c={"มา":"#168653","สาย":"#b7791f","ลา":"#3979dc","ขาด":"#b83b45"};el.style.borderColor=c[el.value]||"var(--line)"}
+function stats(){
+ const c={"มา":0,"สาย":0,"ลา":0,"ขาด":0};
+ Object.values(attendance).forEach(v=>{if(c[v]!==undefined)c[v]++});
+ $("total").textContent=cadets.length;$("present").textContent=c["มา"];
+ $("late").textContent=c["สาย"];$("leave").textContent=c["ลา"];$("absent").textContent=c["ขาด"];
+ const done=Object.keys(attendance).length;
+ $("progress").textContent=`เช็กแล้ว ${done} / ${cadets.length} นาย`;
+}
+$("date").addEventListener("change",load);
+$("search").addEventListener("input",render);
+$("allPresent").addEventListener("click",()=>{if(!confirm("ยืนยันตั้งสถานะทุกคนเป็น มา ใช่หรือไม่?"))return;attendance={};cadets.forEach((_,i)=>attendance[i]="มา");save();render();$("notice").textContent="บันทึกสถานะมาทั้งหมดแล้ว"});
+$("clear").addEventListener("click",()=>{if(!confirm("ล้างสถานะทั้งหมดของวันที่นี้ใช่หรือไม่?"))return;attendance={};save();render();$("notice").textContent="ล้างสถานะแล้ว"});
+$("reset").addEventListener("click",()=>{if(!confirm("ลบข้อมูลเช็กชื่อของวันที่เลือกออกจากอุปกรณ์นี้ใช่หรือไม่?"))return;localStorage.removeItem(key());attendance={};render();stats();$("notice").textContent="ลบข้อมูลของวันที่นี้แล้ว"});
+$("export").addEventListener("click",()=>{
+ let csv="\uFEFFลำดับ,ชื่อ,สถานะ,วันที่\n";
+ cadets.forEach((n,i)=>{const safe=n.replace(/"/g,'""');csv+=`${i+1},"${safe}","${attendance[i]||"ยังไม่เช็ก"}","${$("date").value}"\n`});
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=`Cadet_Attendance_${$("date").value}.csv`;a.click();URL.revokeObjectURL(url);
+});
+load();
+</script>
+</body>
+</html>
